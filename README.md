@@ -19,7 +19,7 @@ The plugin enables the connection to the SDK via React-Native.
 
 ## Documentation Resources
 
-- [Getting Started](https://documentation.anyline.com/react-native-plugin-component/latest/getting-started.html)
+- [Getting Started](https://documentation.anyline.com/react-native-plugin-component/latest/infinity-plugins/getting-started.html)
 - [Release Notes](https://documentation.anyline.com/react-native-plugin-component/latest/release-notes.html)
 
 ## Get Help (Support)

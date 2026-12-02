@@ -6,8 +6,8 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 # The checksum is the SHA-256 of the xcframework archive and matches the one
 # published in the SDK's Package.swift. Both lines are bumped together — keep
 # adjacent. Keep the double quotes: prepare_release.sh's sed is quote-specific.
-anyline_sdk_version = "56.7.0"
-anyline_sdk_checksum = "342776af621755fd8a5164c9e3a5e767a39b9534654b5a81f08dc5789e8ca7af"
+anyline_sdk_version = "57.0.0"
+anyline_sdk_checksum = "4267eac583285e2c69f219c0c7da0a62e59ca28f1c17af8eed9e558fa17feb35"
 
 Pod::Spec.new do |s|
   s.name         = "AnylineReact"
@@ -20,7 +20,7 @@ Pod::Spec.new do |s|
   s.homepage     = "https://github.com/Anyline/anyline-ocr-react-native-module"
 
   s.license      = "MIT"
-  s.platform     = :ios, "12"
+  s.platform     = :ios, "15.0"
 
   s.source       = { :git => "https://github.com/Anyline/anyline-ocr-react-native-module.git", :tag => "#{s.version}" }
 
@@ -28,11 +28,12 @@ Pod::Spec.new do |s|
   s.vendored_frameworks = 'Anyline.xcframework'
   s.dependency "React"
 
-  # The SPM Anyline.xcframework ships only ios-arm64 (device) and ios-x86_64-simulator slices —
-  # no arm64 simulator slice. Exclude arm64 on the simulator so simulator builds fall back to
-  # x86_64 (Rosetta) instead of failing to find a matching slice.
-  s.pod_target_xcconfig  = { 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64' }
-  s.user_target_xcconfig = { 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'arm64' }
+  # Anyline.xcframework's simulator slice is arm64 only. CocoaPods copies an xcframework slice only
+  # when it covers every architecture being built, and Xcode builds the simulator for arm64 and
+  # x86_64 unless told otherwise (Release, or any build without ONLY_ACTIVE_ARCH), so exclude x86_64
+  # or the plugin finds no Anyline headers.
+  s.pod_target_xcconfig  = { 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'x86_64' }
+  s.user_target_xcconfig = { 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'x86_64' }
 
   # Fetch the Anyline xcframework from the CDN before CocoaPods collects vendored_frameworks.
   # Replaces the former `s.dependency "Anyline"` CocoaPods Trunk lookup. See

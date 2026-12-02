@@ -91,6 +91,30 @@
       };
     })();
 
+    // ─── Height tracking ──────────────────────────────────────────────────────
+    //
+    // Hosts that auto-size the WebView only learn the height from ready messages,
+    // so re-post it whenever the form grows or shrinks (expand, add row, errors).
+
+    var _lastHeight = -1;
+    var _resizeObserver = null;
+
+    function _postHeight(force) {
+      var h = document.body.scrollHeight;
+      if (force || h !== _lastHeight) {
+        _lastHeight = h;
+        _postReady(h);
+      }
+    }
+
+    function _observeHeight() {
+      if (_resizeObserver || typeof ResizeObserver === 'undefined') return;
+      _resizeObserver = new ResizeObserver(function() {
+        if (_editor && _editor.ready) _postHeight(false);
+      });
+      _resizeObserver.observe(document.getElementById('editor_holder'));
+    }
+
     // ─── Editor ───────────────────────────────────────────────────────────────
 
     // Called from the host after the page loads.
@@ -117,7 +141,8 @@
         required_by_default:      requiredByDefault === true || requiredByDefault === 'true',
       });
       _editor.on('ready', function() {
-        _postReady(document.body.scrollHeight);
+        _postHeight(true);
+        _observeHeight();
       });
       _editor.on('change', function() {
         if (_editor.ready && _editor.validate().length === 0) {
