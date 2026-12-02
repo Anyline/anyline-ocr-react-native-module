@@ -32,6 +32,6 @@ repositories {
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
-    implementation 'io.anyline:anylinesdk:56.7.0'
+    implementation 'io.anyline:anylinesdk:57.0.1'
     implementation "com.facebook.react:react-android"
 }
